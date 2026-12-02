@@ -137,20 +137,6 @@ return(function(Installer)
         return false
     end
 
-    local function IsAlive()
-        if not Character then return end
-
-        if not Humanoid then return end
-
-        if not HumanoidRootPart then return end
-
-        if not Head then return end
-
-        if not Backpack then return end
-
-        return Humanoid.Health > 0
-    end
-
     local function IsValidSea(sea)
         return type(sea) == "number" and (sea == 1 or sea == 2 or sea == 3)
     end
@@ -175,8 +161,6 @@ return(function(Installer)
         end
 
         function Module:TypeTool(Type)
-            if not IsAlive() then return end
-
             for _, v in Backpack:GetChildren() do
                 if v:IsA("Tool") and v.ToolTip == Type then
                     return v.Name
@@ -191,8 +175,6 @@ return(function(Installer)
         end
 
         function Module:Equip(Name, Tooltip)
-            if not IsAlive() then return end
-
             for _, v in Backpack:GetChildren() do
                 if v:IsA("Tool") and ((Tooltip and v.ToolTip == Name) or (not Tooltip and v.Name == Name)) then
                     if v:GetAttribute("Locks") then
@@ -463,8 +445,6 @@ return(function(Installer)
 
         Connect(Stepped, function()
             if not Settings['Fast Attack'] then return end
-
-            if not IsAlive() then return end
 
             local Equiped = Character and Character:FindFirstChildOfClass("Tool")
 
@@ -1091,10 +1071,8 @@ return(function(Installer)
         end
 
         Connect(RunService.RenderStepped, function()
-            if IsAlive() then
-                UpdateVelocityOnStepped(Character)
-                NoClipOnStepped(Character)
-            end
+            UpdateVelocityOnStepped(Character)
+            NoClipOnStepped(Character)
         end)
 
         return BodyVelocity
@@ -1162,8 +1140,6 @@ return(function(Installer)
         end
 
         function Cache:HaveFruit()
-            if not IsAlive() then return end
-
             return self:HasFruit(Character) or self:HasFruit(Backpack)
         end
 
@@ -1262,8 +1238,6 @@ return(function(Installer)
         end
 
         function Cache:HaveTool(Name)
-            if not IsAlive() then return end
-
             return Character:FindFirstChild(Name) or Backpack:FindFirstChild(Name)
         end
 
@@ -1828,8 +1802,6 @@ return(function(Installer)
         end
 
         local function EquipTool(ToolName)
-            if not IsAlive() then return false end
-
             local Tool = Backpack:FindFirstChild(ToolName)
 
             if not Tool then return false end
