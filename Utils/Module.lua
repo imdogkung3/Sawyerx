@@ -299,29 +299,47 @@ end)
 AddModule("Asset", function()
     local Asset = {}
 
-    local getcustomasset = getcustomasset or function(...) return ... end
-    local saved = {}
+    local getcustomasset = getcustomasset or getsynasset
 
     function Asset:Download(url, filename)
-        local data = game:HttpGet(url)
+        local Success, Data = pcall(game.HttpGet, game, url)
 
-        writefile(filename, data)
-        saved[filename] = data
+        if not Success or not Data or #Data < 100 then
+            warn("Asset Download Failed :", url)
+            return nil
+        end
 
-        return data
+        writefile(filename, Data)
+
+        return Data
     end
 
     function Asset:Get(filename)
-        if saved[filename] or isfile(filename) then
-            saved[filename] = saved[filename] or readfile(filename)
-            return getcustomasset(filename)
+        local Image = ""
+
+        if getcustomasset and isfile(filename) then
+            local Success, Result = pcall(getcustomasset, filename)
+
+            if Success then
+                Image = Result
+            else
+                warn("getcustomasset Failed :", Result)
+            end
         end
 
-        return 0
+        return {
+            Image = Image,
+            ImageRectSize = Vector2.new(0, 0),
+            ImageRectPosition = Vector2.new(0, 0)
+        }
     end
 
     do
         local Constant = "SAWYERX_ASSETS.png"
+
+        if isfile(Constant) and #readfile(Constant) < 100 then
+            delfile(Constant)
+        end
 
         if not isfile(Constant) then
             Asset:Download("https://raw.githubusercontent.com/imdogkung3/Sawyerx/refs/heads/main/Assests.png", Constant)
