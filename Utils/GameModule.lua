@@ -974,7 +974,7 @@ return(function(Installer)
         BodyVelocity.Parent = HumanoidRootPart
 
         local Highlight = Instance.new("Highlight") do
-            Highlight.FillColor = Color3.fromRGB(0, 255, 170)
+            Highlight.FillColor = Color3.fromRGB(0, 191, 99)
             Highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
             Highlight.FillTransparency = 0.5
         end
