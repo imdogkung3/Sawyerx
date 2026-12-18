@@ -1409,18 +1409,18 @@ return(function(Installer)
             return Nearest
         end
 
-        function Workspace:Players(MaxDistance)
+        function Workspace:Players(CustomCondition)
             local Nearest = nil
             local Distance = math.huge
 
             for _, v in Characters:GetChildren() do
                 if v == Character then continue end
-
                 if not Module:IsAlive(v) then continue end
+                if CustomCondition and not CustomCondition(v) then continue end
 
                 local Magnitude = Module:Distance(v:GetPivot())
 
-                if (not MaxDistance or Magnitude < MaxDistance) and Magnitude < Distance then
+                if Magnitude < Distance then
                     Nearest = v
                     Distance = Magnitude
                 end
