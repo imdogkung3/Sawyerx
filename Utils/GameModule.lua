@@ -613,19 +613,19 @@ return(function(Installer)
         end
 
         function Quest:GetQuestName()
-            local Frame = PlayerGui:FindFirstChild("TrackedQuestFrame")
-            if not Frame then return end
+            local HUDRoot = PlayerGui:FindFirstChild('HUDRoot')
+            if not HUDRoot then return end
 
-            local Container = Frame:FindFirstChild("Frame")
-            if not Container then return end
+            local CoreSafeArea = HUDRoot:FindFirstChild('CoreSafeArea', true)
+            if not CoreSafeArea then return end
 
-            local Header = Container:FindFirstChild("header")
-            if not Header then return end
+            local QuestWindow = CoreSafeArea:FindFirstChild("QuestWindow")
+            if not QuestWindow then return end
 
-            local Label = Header:FindFirstChild("textLabel")
-            if not Label then return end
+            local Title = QuestWindow:FindFirstChild('Title_1')
+            if not Title then return end
 
-            return Label.Text
+            return Title.Text
         end
 
         function Quest:IsOnQuest()
@@ -974,7 +974,7 @@ return(function(Installer)
         BodyVelocity.Parent = HumanoidRootPart
 
         local Highlight = Instance.new("Highlight") do
-            Highlight.FillColor = Color3.fromRGB(0, 170, 255)
+            Highlight.FillColor = Color3.fromRGB(0, 255, 170)
             Highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
             Highlight.FillTransparency = 0.5
         end
