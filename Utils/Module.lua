@@ -73,9 +73,9 @@ AddModule("Configurations", function()
     local readfile = readfile or function( ... ) return ... end
     local isfile = isfile or function( ... ) return ... end
 
-    Configurations.Files = Files or "Sawyerx"
+    Configurations.Files = Files
     Configurations.Set = `{Files}/Settings`
-    Configurations.FullPaths = `{Configurations.Set}/{game.PlaceId}.json`
+    Configurations.FullPaths = `{Configurations.Set}/{PlaceId}.json`
     Configurations.Paths = { Files, Configurations.Set }
 
     do
@@ -298,41 +298,47 @@ end)
 
 AddModule("Plugins", function()
     local Plugins = {}
-    
+
     local Configurations = Utils.Configurations
     local Parallels = Utils.Parallels
-    local Others = Utils.Others
-    
+
     local Enabled, Options = Parallels.Options()
     local Library = fetch("Utils/Library.lua")
 
     function Plugins:Window(Info)
-        self.Base = Library.Application("MyHub", {
+        self.Base = Library:Window({
             Title = Info[1],
-            Footer = Info[2],
-            Logo = Info[3]
+            Content = Info[2],
+            Logo = Info[3],
+            Keybind = Info[4] or Enum.KeyCode.LeftControl
         })
 
         return self.Base
     end
 
-    function Plugins:NewPage(Info, Icon)
-        return self.Base:MakeTab({
-            Title = Info[1],
-            Description = Info[2],
-            Icon = Icon
+    function Plugins:NewPage(Title, Icon)
+        return self.Base:Tab({
+            Title = Title,
+            Icon = Icon or "house"
         })
     end
 
     function Plugins:Section(Page, Info)
-        return Page:Section(Info[1])
+        local Side = Info[2] or "Left"
+
+        Page:Section({
+            Title = Info[1],
+            Side = Side
+        })
+
+        return { Page = Page, Side = Side }
     end
 
     function Plugins:Button(Section, Info, Callback)
-        return Section:Button({
+        return Section.Page:Button({
             Title = Info[1],
-            Description = Info[2],
-            Type = Info[3] or "Primary",
+            Desc = Info[2],
+            Side = Section.Side,
             Callback = Callback
         })
     end
@@ -340,11 +346,12 @@ AddModule("Plugins", function()
     function Plugins:Toggle(Section, Info, Flag, Callback)
         local Thread = nil
 
-        Fallback[Flag] = Section:Toggle({
+        Fallback[Flag] = Section.Page:Toggle({
             Title = Info[1],
-            Description = Info[2],
-            Value = Settings[Flag],
-            Callback = function(_, Value)
+            Desc = Info[2],
+            Value = Settings[Flag] or false,
+            Side = Section.Side,
+            Callback = function(Value)
                 _ENV.GLOBALS_SETTINGS[Flag] = Value
 
                 Settings[Flag] = Value
@@ -373,14 +380,15 @@ AddModule("Plugins", function()
     end
 
     function Plugins:Slider(Section, Info, Value, Flag, Callback)
-        return Section:Slider({
+        return Section.Page:Slider({
             Title = Info[1],
-            Description = Info[2],
+            Desc = Info[2],
             Min = Value[1],
             Max = Value[2],
             Rounding = Value[3],
-            Value = Settings[Flag],
-            Callback = function(_, NewValue)
+            Value = Settings[Flag] or Value[1],
+            Side = Section.Side,
+            Callback = function(NewValue)
                 Settings[Flag] = NewValue
                 Configurations:Save(Flag, NewValue)
                 _ENV.GLOBALS_SETTINGS[Flag] = NewValue
@@ -392,12 +400,17 @@ AddModule("Plugins", function()
         })
     end
 
-    function Plugins:Dropdown(Section, Info, List, Flag, Callback)
-        return Section:Dropdown({
-            Title = Info,
+    function Plugins:Dropdown(Section, Info, List, Flag, Callback, Multi)
+        if type(Info) ~= "table" then Info = { Info } end
+
+        return Section.Page:Dropdown({
+            Title = Info[1],
+            Desc = Info[2],
             List = List,
-            Value = Settings[Flag] or "None",
-            Callback = function(_, Value)
+            Value = Settings[Flag] or (Multi and {} or List[1]),
+            Multi = Multi or false,
+            Side = Section.Side,
+            Callback = function(Value)
                 Settings[Flag] = Value
                 Configurations:Save(Flag, Value)
                 _ENV.GLOBALS_SETTINGS[Flag] = Value
@@ -410,12 +423,13 @@ AddModule("Plugins", function()
     end
 
     function Plugins:Input(Section, Info, Flag, Callback)
-        return Section:Textbox({
+        return Section.Page:Textbox({
             Title = Info[1],
-            Description = Info[2],
-            Value = Settings[Flag] or "None",
-            TypeOfValue = "string",
-            Callback = function(_, Value)
+            Desc = Info[2],
+            Value = Settings[Flag] or "",
+            PlaceholderText = Info[3] or "Enter Text...",
+            Side = Section.Side,
+            Callback = function(Value)
                 Settings[Flag] = Value
                 Configurations:Save(Flag, Value)
                 _ENV.GLOBALS_SETTINGS[Flag] = Value
@@ -427,19 +441,15 @@ AddModule("Plugins", function()
         })
     end
 
-    function Plugins:TextLabel(Section, Info)
-        local Label = Section:Paragraph({
-            Title = Info[1],
-            Description = Info[2]
+    function Plugins:Image(Section, Info)
+        return Section.Page:Image({
+            Title = Info[2] or "",
+            Desc = Info[3] or "",
+            Logo = Info[1],
+            Side = Section.Side
         })
-
-        if Info[4] then
-            Label:Typography(Info[4])
-        end
-
-        return Label
     end
-    
+
     return Plugins
 end)
 
