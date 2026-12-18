@@ -296,65 +296,11 @@ AddModule("Parallels", function()
     return Parallels
 end)
 
-AddModule("Asset", function()
-    local Asset = {}
-
-    local getcustomasset = getcustomasset or getsynasset
-
-    function Asset:Download(url, filename)
-        local Success, Data = pcall(game.HttpGet, game, url)
-
-        if not Success or not Data or #Data < 100 then
-            warn("Asset Download Failed :", url)
-            return nil
-        end
-
-        writefile(filename, Data)
-
-        return Data
-    end
-
-    function Asset:Get(filename)
-        local Image = ""
-
-        if getcustomasset and isfile(filename) then
-            local Success, Result = pcall(getcustomasset, filename)
-
-            if Success then
-                Image = Result
-            else
-                warn("getcustomasset Failed :", Result)
-            end
-        end
-
-        return {
-            Image = Image,
-            ImageRectSize = Vector2.new(0, 0),
-            ImageRectPosition = Vector2.new(0, 0)
-        }
-    end
-
-    do
-        local Constant = "SAWYERX_ASSETS.png"
-
-        if isfile(Constant) and #readfile(Constant) < 100 then
-            delfile(Constant)
-        end
-
-        if not isfile(Constant) then
-            Asset:Download("https://raw.githubusercontent.com/imdogkung3/Sawyerx/refs/heads/main/Assests.png", Constant)
-        end
-    end
-
-    return Asset
-end)
-
 AddModule("Plugins", function()
     local Plugins = {}
 
     local Configurations = Utils.Configurations
     local Parallels = Utils.Parallels
-    local Asset = Utils.Asset
 
     local Enabled, Options = Parallels.Options()
     local Library = fetch("Utils/Library.lua")
@@ -502,22 +448,6 @@ AddModule("Plugins", function()
             Logo = Info[1],
             Side = Section.Side
         })
-    end
-
-    function Plugins:Community()
-        local Community = self:NewPage("Community", "users") do
-            local _1 = self:Section(Community, { "Community", "Left" }) do
-                self:Image(_1, { Asset:Get("SAWYERX_ASSETS.png") })
-
-                self:Button(_1, {
-                    "Discord", "Join our community"
-                }, function()
-                    pcall(setclipboard, "https://discord.gg/dhrmJ7Jana")
-                end)
-            end
-        end
-
-        return Community
     end
 
     return Plugins
