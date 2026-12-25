@@ -324,10 +324,12 @@ AddModule("Plugins", function()
     end
 
     function Plugins:Section(Page, Info)
-        local Side = Info[2] or "Left"
+        local Desc = Info[2] or ""
+        local Side = Info[3] or "Left"
 
         Page:Section({
             Title = Info[1],
+            Desc = Desc,
             Side = Side
         })
 
