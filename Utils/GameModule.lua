@@ -1658,7 +1658,12 @@ return(function(Installer)
         local SkillModule = {}
 
         local CurrentTool, LastSkillUse = nil, 0
-        local Skills = PlayerGui.Main.Skills
+        local NoSkills = Instance.new("Folder")
+
+        local function GetSkills()
+            local Main = PlayerGui:FindFirstChild("Main")
+            return Main and Main:FindFirstChild("Skills") or NoSkills
+        end
         local IsReloading = false
         local OnFirstTime = true
 
@@ -1736,7 +1741,7 @@ return(function(Installer)
 
         local function GetBestSkill(CurrentToolName)
             if CurrentToolName then
-                local ToolContainer = Skills:FindFirstChild(CurrentToolName)
+                local ToolContainer = GetSkills():FindFirstChild(CurrentToolName)
 
                 if ToolContainer and IsToolValid(ToolContainer) then
                     local SkillName = FindReadySkill(ToolContainer, CurrentToolName)
@@ -1749,7 +1754,7 @@ return(function(Installer)
 
             local BestTool, BestSkill, LowestCooldown = nil, nil, math.huge
 
-            for _, Tool in Skills:GetChildren() do
+            for _, Tool in GetSkills():GetChildren() do
                 if not Tool:IsA("Frame") or Tool.Name == "Container" then continue end
 
                 if not IsToolValid(Tool) then continue end
@@ -1773,7 +1778,7 @@ return(function(Installer)
             end
 
             if not BestTool and CurrentToolName then
-                local ToolContainer = Skills:FindFirstChild(CurrentToolName)
+                local ToolContainer = GetSkills():FindFirstChild(CurrentToolName)
 
                 if ToolContainer and IsToolValid(ToolContainer) then
                     local LowestSkill = FindLowestCooldownSkill(ToolContainer, CurrentToolName)
@@ -1816,7 +1821,7 @@ return(function(Installer)
 
             if not EnabledSkills[Tool.ToolTip] then return end
 
-            if Skills:FindFirstChild(Tool.Name) then return end
+            if GetSkills():FindFirstChild(Tool.Name) then return end
 
             IsReloading = true
 
@@ -1884,7 +1889,7 @@ return(function(Installer)
         end
         
         local function GetUnCooldownSkill(Name, Select)
-            local ToolContainer = Skills:FindFirstChild(Name)
+            local ToolContainer = GetSkills():FindFirstChild(Name)
             if not ToolContainer then return nil end
 
             for _, KeyName in ipairs(Select) do
